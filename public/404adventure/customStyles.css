@@ -402,6 +402,90 @@ body {
 }
 
 /*///////////////////////
+// The window with the instructions. The script gives it the size of the monitor. */
+
+#helpWindow {
+  position: fixed;
+  inset: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--recess);
+  box-shadow: 0 1.5em 3em #0006;
+  font: 18px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  &::backdrop { background: #000000a6; }
+
+  h1, h2 { line-height: 1.2; }
+  h1 { margin: 0 0 0.6em; font-size: 30px; }
+  h2 { margin: 1.4em 0 0.4em; font-size: 20px; }
+  p, ul, dl { margin: 0 0 0.7em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 0.3em; }
+
+  /* everything that the player can type looks like the terminal */
+  kbd {
+    padding: 0 0.35em 0.05em;
+    border-radius: 0.25em;
+    background: var(--glassCenter);
+    color: #8dffbd;
+    font: 1.15em/1.2 "VT323", monospace;
+    white-space: nowrap;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(5, max-content);
+    gap: 0.4em 1.8em;
+
+    div { display: flex; gap: 0.5em; }
+    dt { min-width: 1.9em; }
+    dd { margin: 0; }
+  }
+}
+
+#helpText {
+  height: 100%;
+  padding: 40px max(48px, 50% - 21em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+}
+
+#helpClose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--recess);
+  color: #fff;
+  cursor: pointer;
+
+  &:hover { background: var(--badge); }
+  &:focus-visible { outline: 3px solid var(--badge); outline-offset: 3px; }
+
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+}
+
+/*///////////////////////
 // Small windows and phones: only the display, without the monitor */
 
 @media (max-width: 860px), (max-height: 520px) {
@@ -438,6 +522,10 @@ body {
     right: 8px;
     flex-direction: row;
   }
+
+  #helpWindow { border-radius: 20px; }
+  #helpText { padding: 24px 20px; }
+  #helpText h1 { padding-right: 60px; font-size: 26px; }
 }
 
 /* narrow windows need two lines for a message, and smaller buttons */
@@ -445,6 +533,13 @@ body {
   #toolbarButtons { gap: 0.3em; }
   #toolbarButtons button { padding: 0 0.25em; }
   #toolbarMessage { height: 2.7em; }
+
+  /* north to up in the first column, the others in the second */
+  #helpWindow dl {
+    grid-template-columns: repeat(2, max-content);
+    grid-template-rows: repeat(5, auto);
+    grid-auto-flow: column;
+  }
 }
 
 @media (max-width: 374px) {

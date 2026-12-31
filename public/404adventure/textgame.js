@@ -949,18 +949,28 @@ function Game(gameData, gameContainer) {
     container.scrollTop = scroll === "top" ? textTop : container.scrollHeight;
   }
 
-  // adds a line of text to an element and turns "[text](https://...)" into links
+  // Adds a line of text to an element and turns "[text](https://...)" into links.
+  // "[text](event:name)" is a link that tells the host page about a click.
   function appendWithLinks(element, line) {
     // the address may contain one level of brackets, as in ".../Hackers_(film)"
-    const linkPattern = /\[([^\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g;
+    const linkPattern = /\[([^\]]+)\]\((?:event:(\w+)|(https?:\/\/(?:[^\s()]|\([^\s()]*\))+))\)/g;
     let plainTextStart = 0;
     for (const match of line.matchAll(linkPattern)) {
       element.appendChild(document.createTextNode(line.slice(plainTextStart, match.index)));
+      const [, linkText, eventName, address] = match;
       const link = document.createElement("a");
-      link.href = match[2];
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.appendChild(document.createTextNode(match[1]));
+      if (eventName === undefined) {
+        link.href = address;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      } else {
+        link.href = "#";
+        link.addEventListener("click", function(e) {
+          e.preventDefault();
+          emitEvent(eventName);
+        });
+      }
+      link.appendChild(document.createTextNode(linkText));
       element.appendChild(link);
       plainTextStart = match.index + match[0].length;
     }

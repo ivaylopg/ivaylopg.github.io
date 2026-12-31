@@ -1,7 +1,8 @@
-/* global Game, TerminalSounds, EnchantedToolbar, CrtTerminal */
+/* global Game, TerminalSounds, EnchantedToolbar, CrtTerminal, HelpWindow */
 (function () {
 
   const game = new Game(gameData);
+  const saveKey = gameData.saveKey;
   //clear gameData global
   gameData = "Hey! No peeking!";
 
@@ -25,6 +26,8 @@
   // the reading appears in the toolbar itself, and does not count as a move
   document.getElementById("toolbarHoroscope").addEventListener("click", () => game.externalInput("horoscope"));
   toolbarElement.addEventListener("click", game.focus);
+
+  const helpWindow = new HelpWindow([document.getElementById("monitor"), document.getElementById("screen")], game.focus);
 
   ///////////////////////////////////////////
   // Game events
@@ -62,8 +65,45 @@
       storeWin(game.getProgress());
     } else if (e.detail === "toolbarRemoved") {
       sounds.toolbarRemoved();
+    } else if (e.detail === "help") {
+      helpWindow.open();
+    } else if (e.detail === "goBack") {
+      forgetUnplayedGame();
+      leavePage();
     }
   });
+
+  // Somebody who only typed BACK has not played yet, and should see the
+  // introduction the next time. The engine saves after this event.
+  function forgetUnplayedGame() {
+    if (game.getProgress().moves > 1) {
+      return;
+    }
+    setTimeout(function() {
+      try {
+        localStorage.removeItem(saveKey);
+      } catch (error) {
+        console.warn("Could not remove the saved game", error);
+      }
+    });
+  }
+
+  // Does the same as the BACK button of the browser. Without an earlier page, it
+  // goes to the home page.
+  function leavePage() {
+    const homePage = "https://ivaylogetov.com/";
+    if (history.length <= 1) {
+      window.location.href = homePage;
+      return;
+    }
+    // The history can also hold only later pages. The browser does not tell, so
+    // the home page is next if nothing has happened after a while.
+    const timer = setTimeout(() => { window.location.href = homePage; }, 1500);
+    for (const eventName of ["beforeunload", "pagehide"]) {
+      window.addEventListener(eventName, () => clearTimeout(timer), { once: true });
+    }
+    history.back();
+  }
 
   // The BACK button can bring back the page exactly as it was. After a win, a
   // fresh page is better, because it starts a new game.
@@ -77,8 +117,7 @@
   // The buttons on the page
 
   document.getElementById("helpButton").addEventListener("click", function() {
-    game.externalInput("help", true);
-    game.focus();
+    game.externalInput("help");
   });
 
   const soundButton = document.getElementById("soundButton");
