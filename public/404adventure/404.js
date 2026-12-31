@@ -54,11 +54,22 @@
     }
   }
 
+  let hasWon = false;
+
   window.addEventListener("gameEvent", function(e) {
     if (e.detail === "win") {
+      hasWon = true;
       storeWin(game.getProgress());
     } else if (e.detail === "toolbarRemoved") {
       sounds.toolbarRemoved();
+    }
+  });
+
+  // The BACK button can bring back the page exactly as it was. After a win, a
+  // fresh page is better, because it starts a new game.
+  window.addEventListener("pageshow", function(e) {
+    if (e.persisted && hasWon) {
+      window.location.reload();
     }
   });
 

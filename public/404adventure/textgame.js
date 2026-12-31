@@ -495,14 +495,16 @@ function Game(gameData, gameContainer) {
     }
   }
 
-  // the state from an earlier visit, or undefined if there is none
+  // the state from an earlier visit, or undefined if there is nothing to continue
   function readAutosave() {
     if (!isAutosaveOn) {
       return undefined;
     }
     try {
       const code = window.localStorage.getItem(saveKey);
-      return code === null ? undefined : readSaveCode(code);
+      const savedState = code === null ? undefined : readSaveCode(code);
+      // after the end of the story, the next visit is a new game
+      return savedState?.states[gameData.finishedState] === true ? undefined : savedState;
     } catch (error) {
       console.warn("Could not read the saved game", error);
       return undefined;
