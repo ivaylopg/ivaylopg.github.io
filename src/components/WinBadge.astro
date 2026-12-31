@@ -1,0 +1,119 @@
+---
+/*
+* A small button in the footer, next to the social icons, in the style of the
+* 88x31 buttons of the old web. This one is 91x34, so that it is as high as the
+* icons and every pixel stays sharp. Only people who won the game on the 404 page get
+* it: the game keeps the result in localStorage, under "404adventure".
+*/
+
+// letters of 5 by 7 pixels, one string for each row
+const letters: Record<string, string> = {
+  P: '11110 10001 10001 11110 10000 10000 10000',
+  A: '01110 10001 10001 11111 10001 10001 10001',
+  G: '01110 10001 10000 10111 10001 10001 01110',
+  E: '11111 10000 10000 11110 10000 10000 11111',
+  F: '11111 10000 10000 11110 10000 10000 10000',
+  O: '01110 10001 10001 10001 10001 10001 01110',
+  U: '10001 10001 10001 10001 10001 10001 01110',
+  N: '10001 11001 10101 10011 10001 10001 10001',
+  D: '11110 10001 10001 10001 10001 10001 11110',
+  '0': '01110 10001 10011 10101 11001 10001 01110',
+  '1': '00100 01100 00100 00100 00100 00100 01110',
+  '2': '01110 10001 00001 00110 01000 10000 11111',
+  '3': '01110 10001 00001 00110 00001 10001 01110',
+  '4': '00010 00110 01010 10010 11111 00010 00010',
+  '5': '11111 10000 11110 00001 00001 10001 01110',
+  '6': '01110 10000 10000 11110 10001 10001 01110',
+  '7': '11111 00001 00010 00100 01000 01000 01000',
+  '8': '01110 10001 10001 01110 10001 10001 01110',
+  '9': '01110 10001 10001 01111 00001 00001 01110',
+  '/': '00001 00001 00010 00100 01000 10000 10000',
+};
+
+// turns a letter into an SVG path, with its left top corner at x, y
+function letterPath(letter: string, x = 0, y = 0) {
+  return letters[letter].split(' ').flatMap((row, rowIndex) =>
+    [...row.matchAll(/1+/g)].map((run) => `M${x + run.index!} ${y + rowIndex}h${run[0].length}v1h-${run[0].length}z`)
+  ).join('');
+}
+
+// a letter takes 6 pixels, and the space between the words 3
+const titlePath = [...'PAGE'].map((letter, index) => letterPath(letter, 30 + index * 6, 8)).join('')
+  + [...'FOUND'].map((letter, index) => letterPath(letter, 57 + index * 6, 8)).join('');
+
+const scorePaths = Object.fromEntries([...'0123456789/'].map((letter) => [letter, letterPath(letter)]));
+
+// the terminal, from back to front: x, y, width, height, color
+const terminal: [number, number, number, number, string][] = [
+  [4, 5, 20, 16, '#d5cab0'], [4, 5, 20, 1, '#f3ecd9'], [4, 20, 20, 1, '#a4987c'],
+  [6, 7, 16, 11, '#2a2621'], [7, 8, 14, 9, '#0c2517'],
+  [9, 10, 1, 1, '#46d987'], [10, 11, 1, 1, '#46d987'], [9, 12, 1, 1, '#46d987'], [12, 13, 4, 1, '#d3ffe2'],
+  [19, 19, 3, 1, '#7d2243'], [9, 21, 10, 2, '#a4987c'],
+  [3, 23, 22, 3, '#d5cab0'], [3, 23, 22, 1, '#f3ecd9'], [5, 24, 16, 1, '#6f654f'], [3, 26, 22, 1, '#8c8068'],
+];
+---
+
+<template id="winBadgeTemplate">
+  <li class="winBadge">
+    <a href="/404">
+      <svg viewBox="0 0 91 34" aria-hidden="true">
+        <path fill="#5a523f" d="M0 0h91v34H0z" />
+        <path fill="#c8bfa8" d="M0 0h91v1H1v33H0z" />
+        <path fill="#0a1f13" d="M1 1h89v32H1z" />
+        {terminal.map(([x, y, width, height, color]) => <rect x={x + 1} y={y + 1} width={width} height={height} fill={color} />)}
+        <path fill="#d3ffe2" d={titlePath} />
+        <g class="winBadgeScore" />
+      </svg>
+    </a>
+  </li>
+</template>
+
+<style>
+  /* the same height and the same thin edge as the social icons */
+  .winBadge svg {
+    width: 69.6px;
+    height: 26px;
+    padding: 1px;
+
+    @media (min-width: 50rem) {
+      width: 91px;
+      height: 34px;
+      shape-rendering: crispEdges;
+    }
+  }
+
+  @media print {
+    .winBadge { display: none; }
+  }
+</style>
+
+<script is:inline define:vars={{ scorePaths }}>
+  (function() {
+    var win = null;
+    try {
+      win = JSON.parse(localStorage.getItem('404adventure'));
+    } catch (error) {
+      // no storage, or nothing readable in it: no badge
+    }
+    if (!win || !Number.isInteger(win.score) || win.score < 0 || win.score > 404) {
+      return;
+    }
+
+    // it is only added for winners, because the last icon in the list has no
+    // space after it
+    var badge = document.getElementById('winBadgeTemplate').content.cloneNode(true);
+    var score = badge.querySelector('.winBadgeScore');
+    // a perfect game is amber
+    score.setAttribute('fill', win.score === 404 ? '#ffb938' : '#46d987');
+    (win.score + '/404').split('').forEach(function(letter, index) {
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', scorePaths[letter]);
+      path.setAttribute('transform', 'translate(' + (30 + index * 6) + ' 20)');
+      score.appendChild(path);
+    });
+    var label = 'Page found! You won the game with ' + win.score + ' of 404 points.';
+    badge.querySelector('a').title = label;
+    badge.querySelector('a').setAttribute('aria-label', label);
+    document.querySelector('.footer-social').appendChild(badge);
+  })();
+</script>
