@@ -29,14 +29,34 @@
   ///////////////////////////////////////////
   // Game events
 
+  const winStorageKey = "404adventure";
+
+  // the score of the best win so far, or -1 if there is none
+  function readBestScore() {
+    try {
+      const bestWin = JSON.parse(localStorage.getItem(winStorageKey));
+      return Number.isInteger(bestWin?.score) ? bestWin.score : -1;
+    } catch (error) {
+      console.warn("Could not read the best win", error);
+      return -1;
+    }
+  }
+
+  // remembers the best win, so that the rest of the website can show a badge
+  function storeWin(progress) {
+    if (progress.score <= readBestScore()) {
+      return;
+    }
+    try {
+      localStorage.setItem(winStorageKey, JSON.stringify(progress));
+    } catch (error) {
+      console.warn("Could not store the win", error);
+    }
+  }
+
   window.addEventListener("gameEvent", function(e) {
-    // remember the win, so that the rest of the website can show a badge
     if (e.detail === "win") {
-      try {
-        localStorage.setItem("404adventure", JSON.stringify(game.getProgress()));
-      } catch (error) {
-        console.warn("Could not store the win", error);
-      }
+      storeWin(game.getProgress());
     } else if (e.detail === "toolbarRemoved") {
       sounds.toolbarRemoved();
     }
