@@ -290,6 +290,22 @@ body {
   text-shadow: none;
 }
 
+/* the map of the maze: one for wide screens, and a tall one for phones */
+.mazeMap {
+  display: block;
+  white-space: pre;
+  /* the command, the wide map and the prompt fit on the screen together */
+  line-height: 1;
+
+  .narrowMap { display: none; }
+  .mapWall { color: var(--link); text-shadow: 0 0 0.35em #ffb93873; }
+  .mapName { color: #8dffbd; }
+  .mapPath0 { color: #46d987; }
+  .mapPath1 { color: #d6ffb8; }
+  .mapPath2 { color: #a4e02c; }
+  .mapPath3 { color: #1fa468; }
+}
+
 /* text that is still on its way. It takes up its space, so that words do not
    jump to the next line while they are printed. */
 .unprinted { visibility: hidden; }
@@ -526,6 +542,17 @@ body {
   #helpWindow { border-radius: 20px; }
   #helpText { padding: 24px 20px; }
   #helpText h1 { padding-right: 60px; font-size: 26px; }
+}
+
+/* The wide map needs 73 letters. The narrow one needs 38, and gets smaller letters
+   if there is no room for that. One letter is 0.4em wide. */
+@media (max-width: 660px) {
+  .mazeMap {
+    font-size: min(1em, (100vw - 46px) / 15.2);
+
+    .wideMap { display: none; }
+    .narrowMap { display: inline; }
+  }
 }
 
 /* narrow windows need two lines for a message, and smaller buttons */

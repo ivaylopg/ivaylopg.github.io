@@ -11,8 +11,9 @@
 
 // The engine knows nothing about this. It adds text to #history, and this
 // watches #history and changes how the new text appears.
-// Texts with the style "toolbarMessage" go to the toolbar instead.
-function CrtTerminal(container, sounds, toolbar) {
+// Texts with the style "toolbarMessage" go to the toolbar instead, and those with
+// the style "mazeMap" become a map.
+function CrtTerminal(container, sounds, toolbar, mazeMap) {
   const lettersPerSecond = 420;
   const shortestPrint = 0.25;
   const longestPrint = 2;
@@ -93,6 +94,7 @@ function CrtTerminal(container, sounds, toolbar) {
       response.className = "response";
       response.append(...newNodes);
       history.append(response);
+      mazeMap.drawIn(response);
       startPrinting(response);
     } else {
       showToolbarMessage();
@@ -136,12 +138,14 @@ function CrtTerminal(container, sounds, toolbar) {
   }
 
   // Splits every piece of text into a printed and an unprinted part. The typed
-  // command is left alone, because the player has put it there already.
+  // command is left alone, because the player has put it there already. So is text
+  // that the style sheet hides, such as the map for the other screen size.
   function hideText(response) {
     const walker = document.createTreeWalker(response, NodeFilter.SHOW_TEXT);
     const textNodes = [];
     while (walker.nextNode()) {
-      if (walker.currentNode.parentElement.closest(".longWord") === null) {
+      const parent = walker.currentNode.parentElement;
+      if (parent.closest(".longWord") === null && parent.getClientRects().length > 0) {
         textNodes.push(walker.currentNode);
       }
     }

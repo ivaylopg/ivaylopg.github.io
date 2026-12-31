@@ -398,9 +398,11 @@ function Game(gameData, gameContainer) {
     breakLine: () => showText("", true),
     clearLine: () => showText("<br>", true),
     random: (action) => interpretAction(chooseRandomFromArray(action.choices)),
-    toggle: (action) => updateState(action.state, "toggle"),
-    setFalse: (action) => updateState(action.state, false),
-    setTrue: (action) => updateState(action.state, true),
+    toggle: (action) => updateState(action.state, (value) => !value),
+    setFalse: (action) => updateState(action.state, () => false),
+    setTrue: (action) => updateState(action.state, () => true),
+    setTo: (action) => updateState(action.state, () => action.value),
+    add: (action) => updateState(action.state, (value) => value + action.amount),
     moveItem: (action) => moveItem(action.item, action.to),
     locateItem: (action) => locateItem(action.item, action.text),
     condition: (action, breakLines) => interpretAction(evaluateCondition(action) ? action.if : action.else, breakLines),
@@ -799,13 +801,16 @@ function Game(gameData, gameContainer) {
   /////////////////////////
   // Items
 
-  // Puts an item in the inventory, in a room, or nowhere at all. There is only
-  // ever one of each item, so it disappears from where it was.
+  // Puts an item in the inventory, in a room ("here" is the current one), or
+  // nowhere at all. There is only ever one of each item, so it disappears from
+  // where it was.
   function moveItem(item, destination) {
     const allLists = [state.inventory, ...Object.values(state.rooms).map((room) => room.objects)];
     allLists.filter((list) => list.includes(item)).forEach((list) => list.splice(list.indexOf(item), 1));
     if (destination === "inventory") {
       state.inventory.push(item);
+    } else if (destination === "here") {
+      currentRoom().objects.push(item);
     } else if (destination !== "nowhere") {
       state.rooms[destination].objects.push(item);
     }
@@ -841,8 +846,9 @@ function Game(gameData, gameContainer) {
   /////////////////////////
   // General utilities
 
-  // changes a state of the current room, or a global state of that name
-  function updateState(stateName, newValue) {
+  // Changes a state of the current room, or a global state of that name.
+  // getNewValue receives the old value.
+  function updateState(stateName, getNewValue) {
     if (stateName === undefined) {
       return;
     }
@@ -852,7 +858,7 @@ function Game(gameData, gameContainer) {
       console.error(`Could not modify state - '${stateName}' is undefined`);
       return;
     }
-    states[stateName] = newValue === "toggle" ? !states[stateName] : newValue;
+    states[stateName] = getNewValue(states[stateName]);
   }
 
   // Finds the key of an object that matches a word. Keys can offer several

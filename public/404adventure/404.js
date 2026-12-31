@@ -1,4 +1,4 @@
-/* global Game, TerminalSounds, EnchantedToolbar, CrtTerminal, HelpWindow */
+/* global Game, TerminalSounds, EnchantedToolbar, MazeMap, CrtTerminal, HelpWindow */
 (function () {
 
   const game = new Game(gameData);
@@ -19,7 +19,7 @@
   });
   const toolbarElement = document.getElementById("toolbar");
   const toolbar = new EnchantedToolbar(toolbarElement, sounds, () => game.isCarrying("toolbar"));
-  new CrtTerminal(document.getElementById("theGame"), sounds, toolbar);
+  new CrtTerminal(document.getElementById("theGame"), sounds, toolbar, new MazeMap());
 
   document.getElementById("toolbarHint").addEventListener("click", () => game.typeCommand("hint"));
   document.getElementById("toolbarLook").addEventListener("click", () => game.typeCommand("look"));
