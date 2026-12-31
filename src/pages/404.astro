@@ -1,0 +1,91 @@
+---
+/*
+* The 404 page is a small text adventure. Nothing on the site links to it.
+*
+* The game lives in its own repo: https://github.com/ivaylopg/404Adventure
+* To update it, copy the .js, .css and .png files from its example/ folder to
+* public/404adventure/. All paths here start with a slash, because GitHub Pages
+* shows this page at any address that does not exist.
+*/
+// the same particles as on the other pages, without the rest of the site's scripts
+import nodeField from '../scripts/nodeField.js?raw';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>404: page not found</title>
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <link rel="icon" type="image/png" href="/404adventure/favicon.png">
+  <link rel="apple-touch-icon" href="/404adventure/touchIcon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/404adventure/customStyles.css">
+  <style is:inline>
+    #nodeField { position: fixed; inset: 0; overflow: hidden; }
+    #nodeField canvas { display: block; }
+    /* the particles have a white background of their own. This lets the gray
+       page show through it when the light bulb is off. */
+    #nodeField { mix-blend-mode: multiply; }
+    #monitor, #gameTools { z-index: 1; }
+  </style>
+</head>
+<body>
+  <div id="nodeField" aria-hidden="true"></div>
+
+  <main id="monitor">
+    <div id="bezel">
+      <div id="screen">
+        <div id="toolbar" hidden>
+          <div id="toolbarButtons">
+            <strong>ENCHANTED TOOLBAR</strong>
+            <button id="toolbarHint" type="button">HINT</button>
+            <button id="toolbarLook" type="button">LOOK</button>
+            <button id="toolbarHoroscope" type="button">HOROSCOPE</button>
+          </div>
+          <div id="toolbarMessage" role="status"></div>
+        </div>
+        <div id="theGame"></div>
+        <div id="glass" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div id="chin" aria-hidden="true">
+      <div id="badge"><span>v</span><span>t</span><span>4</span><span>0</span><span>4</span></div>
+      <div id="vents"></div>
+      <div id="driveLight"></div>
+    </div>
+  </main>
+
+  <div id="gameTools">
+    <button id="helpButton" type="button" aria-label="Help" title="Help">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 9a3.9 3.9 0 1 1 5.6 3.5c-1.2.6-1.8 1.3-1.8 2.7"/><path d="M12 18.6v.1"/></svg>
+    </button>
+    <button id="soundButton" type="button" aria-pressed="true" aria-label="Sound" title="Turn sound off">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="speaker" d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/>
+        <path class="waves" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.7a7.5 7.5 0 0 1 0 10.6"/>
+        <path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/>
+      </svg>
+    </button>
+    <button id="lightButton" type="button" aria-pressed="true" aria-label="Light" title="Turn light off">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="bulb" d="M9.5 17.5v-1.7a5.5 5.5 0 1 1 5 0v1.7z"/>
+        <path d="M10.3 20.8h3.4"/>
+        <path class="rays" d="M12 1.6v1.2M2.7 10.9h1.2M20.1 10.9h1.2M5.4 4.3l.9.9M18.6 4.3l-.9.9"/>
+      </svg>
+    </button>
+  </div>
+
+  <script is:inline src="/404adventure/textgame.js"></script>
+  <script is:inline src="/404adventure/gameData.js"></script>
+  <script is:inline src="/404adventure/terminalSounds.js"></script>
+  <script is:inline src="/404adventure/enchantedToolbar.js"></script>
+  <script is:inline src="/404adventure/crtTerminal.js"></script>
+  <script is:inline src="/404adventure/404.js"></script>
+
+  <script is:inline src="/assets/js/p5.min.js"></script>
+  <script is:inline set:html={nodeField}></script>
+</body>
+</html>
